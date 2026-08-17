@@ -54,6 +54,34 @@ end
 
 Requires PostgreSQL 14+ for multirange support; `tstzrange` alone works on 9.2+.
 
+### [`jscalendar`](https://github.com/elixir-tempo/jscalendar) — interchange
+
+[![Hex.pm](https://img.shields.io/hexpm/v/jscalendar.svg)](https://hex.pm/packages/jscalendar) [![Docs](https://img.shields.io/badge/hex-docs-blue.svg)](https://hexdocs.pm/jscalendar)
+
+RFC 8984 JSCalendar — events, tasks and groups — read and written as ordinary JSON.
+
+JSCalendar carries what iCalendar carries, in a form that needs no parser of its own. Where iCalendar's line folding, backslash escaping and property parameters have produced two decades of interoperability bugs, this is a JSON object with named fields — so Erlang's `:json` and Elixir's `Duration` are the entire toolchain and the library has no dependencies at all. Values arrive as standard types: `NaiveDateTime`, `DateTime`, `Duration`, `MapSet`.
+
+An event carries a `start` and a `duration` rather than a start and an end — the same commitment the rest of these libraries make. The end is `start + duration` **in the event's own time zone**, so an hour-long meeting stays an hour long across a daylight-saving boundary, where a stored end time would silently become two hours or none.
+
+```elixir
+{:ok, event} = JSCalendar.decode(~s({
+  "@type": "Event",
+  "uid": "a8df6573-0474-496d-8496-033ad45d7fea",
+  "title": "Budget review",
+  "start": "2026-03-07T13:00:00",
+  "timeZone": "America/New_York",
+  "duration": "PT1H"
+}))
+
+JSCalendar.Event.ends_at(event)
+#=> ~N[2026-03-07 14:00:00]
+```
+
+Properties the library has never heard of are kept and written back untouched, and properties equal to their RFC default are omitted on encode, so a document neither loses information nor grows each time it is relayed. Expanding a recurrence *rule* into the dates it generates is calendar arithmetic rather than a format concern, and stays with `tempo` — `Tempo.JSCalendar.from_jscalendar/2` reads a document straight onto a timeline as a `Tempo.IntervalSet`, recurrence and overrides resolved.
+
+Requires OTP 27 or later — that is where Erlang's `:json` arrived.
+
 ## Where to start
 
 New to the idea? The [Tempo README](https://github.com/elixir-tempo/tempo) opens with why intervals remove whole classes of bug, and the [getting-started livebook](https://hexdocs.pm/ex_tempo/getting-started.html) is a tour you can run in [Livebook](https://livebook.dev) without installing anything.
