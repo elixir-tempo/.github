@@ -22,6 +22,8 @@ One type for every temporal value — a year, an afternoon, a meeting, an archae
 
 * **Recurrence** in ISO 8601 or RFC 5545 form, expanded correctly across daylight-saving transitions.
 
+* **iCalendar and JSCalendar import** — RFC 5545 `.ics` through `Tempo.ICal.from_ical/2`, RFC 7953 `VAVAILABILITY` through `Tempo.ICal.available_from_ical/2` (the time someone *offers*, as against the time they have *taken*), and RFC 8984 JSCalendar through `Tempo.JSCalendar.from_jscalendar/2`. Event metadata — summary, location, attendees, status — rides along on each interval, so intersecting a schedule with work hours tells you *which* meetings fall inside, not merely how much time.
+
 * **Calendar- and territory-aware** arithmetic through [Localize](https://hexdocs.pm/localize) and [Calendrical](https://hexdocs.pm/calendrical) — non-Gregorian calendars, locale-aware formatting, and workday arithmetic that knows which days are the weekend where you are.
 
 * **Constraint networks and dependency scheduling** — critical paths, and consistency checking over relative or undated constraints.
